@@ -11,3 +11,4 @@ data:
   ui.bannercontent: TEST ENVIRONMENT
   ui.bannerpermanent: "true"
   ui.bannerposition: top
+  accounts.radar: apiKey
