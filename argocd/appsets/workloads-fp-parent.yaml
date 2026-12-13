@@ -23,7 +23,7 @@ spec:
                 - env: uat
   template:
     metadata:
-      name: "{{ index .path.segments 0 }}-{{ index .path.segments 1 }}-{{ .env }}-parent"
+      name: "{{ index .path.segments 0 }}-{{ index .path.segments 1 }}-{{ .env }}"
       namespace: argocd
       labels:
         stand/layer: workloads-parent
@@ -38,7 +38,7 @@ spec:
         targetRevision: main
         path: "{{ .path.path }}"
         helm:
-          releaseName: "{{ index .path.segments 0 }}-{{ index .path.segments 1 }}-{{ .env }}-parent"
+          releaseName: "{{ index .path.segments 0 }}-{{ index .path.segments 1 }}-{{ .env }}"
           parameters:
             - name: fpParent.as
               value: "{{ index .path.segments 0 }}"
