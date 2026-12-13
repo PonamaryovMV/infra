@@ -12,3 +12,34 @@ data:
   ui.bannerpermanent: "true"
   ui.bannerposition: top
   accounts.radar: apiKey
+  # Lua Health Check для дочерних Application (обязателен для работы sync-wave в App-of-Apps)
+  resource.customizations.health.argoproj.io_Application: |
+    hs = { status = "Progressing", message = "Waiting for sync" }
+    if obj.status == nil or obj.status.sync == nil or obj.status.health == nil then
+      return hs
+    end
+    if obj.status.operationState ~= nil and obj.status.operationState.phase == "Running" then
+      return hs
+    end
+    if obj.status.sync.status ~= "Synced" then
+      return hs
+    end
+    local function getHash(src)
+      if src ~= nil and src.helm ~= nil and src.helm.parameters ~= nil then
+        for _, p in ipairs(src.helm.parameters) do
+          if p.name == "global._configHash" then return p.value end
+        end
+      end
+      return nil
+    end
+    if obj.spec ~= nil and obj.status.sync.comparedTo ~= nil then
+      local specHash = getHash(obj.spec.source)
+      local cmpHash = getHash(obj.status.sync.comparedTo.source)
+      if specHash ~= nil and specHash ~= cmpHash then
+        hs.message = "Waiting for controller to reconcile new valuesObject"
+        return hs
+      end
+    end
+    hs.status = obj.status.health.status
+    hs.message = obj.status.health.message or ""
+    return hs

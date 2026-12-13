@@ -1,0 +1,65 @@
+# Родительские Application уровня ФП: <АС>/<ФП>/Chart.yaml × окружение → <АС>-<ФП>-<окружение>-parent.
+# Только родитель смотрит на main (HEAD) в gitops-main; дочерние Application получают valuesObject от родителя.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: workloads-fp-parent
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - matrix:
+        generators:
+          - git:
+              repoURL: https://github.com/PonamaryovMV/gitops-main.git
+              revision: main
+              files:
+                - path: "*/*/Chart.yaml"
+          - list:
+              elements:
+                - env: dev
+                - env: test
+                - env: uat
+  template:
+    metadata:
+      name: "{{ index .path.segments 0 }}-{{ index .path.segments 1 }}-{{ .env }}-parent"
+      namespace: argocd
+      labels:
+        stand/layer: workloads-parent
+        stand/fp: "{{ index .path.segments 0 }}-{{ index .path.segments 1 }}"
+        stand/env: "{{ .env }}"
+      annotations:
+        kargo.akuity.io/authorized-stage: "{{ index .path.segments 0 }}-{{ index .path.segments 1 }}:{{ .env }}"
+    spec:
+      project: fp-parents
+      source:
+        repoURL: https://github.com/PonamaryovMV/gitops-main.git
+        targetRevision: main
+        path: "{{ .path.path }}"
+        helm:
+          releaseName: "{{ index .path.segments 0 }}-{{ index .path.segments 1 }}-{{ .env }}-parent"
+          parameters:
+            - name: fpParent.as
+              value: "{{ index .path.segments 0 }}"
+            - name: fpParent.fp
+              value: "{{ index .path.segments 1 }}"
+            - name: fpParent.env
+              value: "{{ .env }}"
+            - name: fpParent.project
+              value: workloads
+            - name: fpParent.chartVersion
+              value: "0.0.3"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: argocd
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        retry:
+          limit: 5
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 1m

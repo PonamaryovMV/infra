@@ -14,6 +14,7 @@ resources:
   - ingress.yaml
   - appsets/platform.yaml
   - appsets/workloads.yaml
+  - appsets/workloads-fp-parent.yaml
   - appsets/workloads-prod.yaml
   - appsets/kargo-pipelines.yaml
   - styles-cm.yaml

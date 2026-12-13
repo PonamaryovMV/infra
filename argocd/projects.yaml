@@ -24,12 +24,33 @@ spec:
   sourceRepos:
     - https://github.com/PonamaryovMV/gitops-main.git
     - https://github.com/PonamaryovMV/gitops-prod.git
+    - ghcr.io/ponamaryovmv/charts
   destinations:
     - server: https://kubernetes.default.svc
       namespace: "qa-*"
   clusterResourceWhitelist:
     - group: ""
       kind: Namespace
+    - group: ""
+      kind: ResourceQuota
+---
+# Родительские App-of-Apps уровня ФП (создают только Application в namespace argocd)
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: fp-parents
+spec:
+  description: Родительские App-of-Apps уровня ФП (создают дочерние Application в argocd)
+  sourceRepos:
+    - https://github.com/PonamaryovMV/gitops-main.git
+    - https://github.com/PonamaryovMV/gitops-prod.git
+    - ghcr.io/ponamaryovmv/charts
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: argocd
+  namespaceResourceWhitelist:
+    - group: argoproj.io
+      kind: Application
 ---
 # Kargo-пайплайны приложений: Project (cluster-scoped) + ресурсы в неймспейсе проекта
 apiVersion: argoproj.io/v1alpha1
