@@ -1,5 +1,5 @@
-# Родительские Application уровня ФП: <АС>/<ФП>/Chart.yaml × окружение → <АС>-<ФП>-<окружение>-parent.
-# Только родитель смотрит на main (HEAD) в gitops-main; дочерние Application получают valuesObject от родителя.
+# Родительские Application уровня ФП из контурных репозиториев (gitops-dev, gitops-uat):
+# <АС>/<ФП>/Chart.yaml → <АС>-<ФП>-<окружение>.
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 metadata:
@@ -12,15 +12,25 @@ spec:
     - matrix:
         generators:
           - git:
-              repoURL: https://github.com/PonamaryovMV/gitops-main.git
+              repoURL: https://github.com/PonamaryovMV/gitops-dev.git
               revision: main
               files:
                 - path: "*/*/Chart.yaml"
           - list:
               elements:
                 - env: dev
-                - env: test
+                  repoURL: https://github.com/PonamaryovMV/gitops-dev.git
+    - matrix:
+        generators:
+          - git:
+              repoURL: https://github.com/PonamaryovMV/gitops-uat.git
+              revision: main
+              files:
+                - path: "*/*/Chart.yaml"
+          - list:
+              elements:
                 - env: uat
+                  repoURL: https://github.com/PonamaryovMV/gitops-uat.git
   template:
     metadata:
       name: "{{ index .path.segments 0 }}-{{ index .path.segments 1 }}-{{ .env }}"
@@ -34,7 +44,7 @@ spec:
     spec:
       project: fp-parents
       source:
-        repoURL: https://github.com/PonamaryovMV/gitops-main.git
+        repoURL: "{{ .repoURL }}"
         targetRevision: main
         path: "{{ .path.path }}"
         helm:
@@ -48,8 +58,6 @@ spec:
               value: "{{ .env }}"
             - name: fpParent.project
               value: workloads
-            - name: fpParent.chartVersion
-              value: "0.0.3"
       destination:
         server: https://kubernetes.default.svc
         namespace: argocd

@@ -23,6 +23,8 @@ spec:
   description: Сервисы ФП (qa/at/<сервис>/<окружение>)
   sourceRepos:
     - https://github.com/PonamaryovMV/gitops-main.git
+    - https://github.com/PonamaryovMV/gitops-dev.git
+    - https://github.com/PonamaryovMV/gitops-uat.git
     - https://github.com/PonamaryovMV/gitops-prod.git
     - ghcr.io/ponamaryovmv/charts
   destinations:
@@ -43,6 +45,8 @@ spec:
   description: Родительские App-of-Apps уровня ФП (Application в argocd + общие ресурсы ФП в qa-*)
   sourceRepos:
     - https://github.com/PonamaryovMV/gitops-main.git
+    - https://github.com/PonamaryovMV/gitops-dev.git
+    - https://github.com/PonamaryovMV/gitops-uat.git
     - https://github.com/PonamaryovMV/gitops-prod.git
     - ghcr.io/ponamaryovmv/charts
   destinations:

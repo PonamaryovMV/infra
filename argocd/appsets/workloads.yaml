@@ -14,8 +14,6 @@ spec:
         revision: main
         directories:
           - path: "*/*/*/*"
-          - path: "qa/ct/*/*"
-            exclude: true
   template:
     metadata:
       name: "{{ index .path.segments 0 }}-{{ index .path.segments 1 }}-{{ index .path.segments 2 }}-{{ .path.basename }}"
