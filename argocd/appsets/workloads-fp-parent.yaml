@@ -14,8 +14,8 @@ spec:
           - git:
               repoURL: https://github.com/PonamaryovMV/gitops-dev.git
               revision: main
-              files:
-                - path: "*/*/Chart.yaml"
+              directories:
+                - path: "*/*"
           - list:
               elements:
                 - env: dev
@@ -25,8 +25,8 @@ spec:
           - git:
               repoURL: https://github.com/PonamaryovMV/gitops-uat.git
               revision: main
-              files:
-                - path: "*/*/Chart.yaml"
+              directories:
+                - path: "*/*"
           - list:
               elements:
                 - env: uat
