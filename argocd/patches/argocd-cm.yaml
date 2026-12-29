@@ -34,14 +34,14 @@ data:
     end
     local function getHash(container)
       if container == nil then return nil end
-      if container.source ~= nil then
-        return getHashFromSource(container.source)
-      end
       if container.sources ~= nil then
         for _, s in ipairs(container.sources) do
           local h = getHashFromSource(s)
           if h ~= nil then return h end
         end
+      end
+      if container.source ~= nil then
+        return getHashFromSource(container.source)
       end
       return nil
     end
