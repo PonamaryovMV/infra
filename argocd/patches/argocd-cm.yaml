@@ -24,7 +24,7 @@ data:
     if obj.status.sync.status ~= "Synced" then
       return hs
     end
-    local function getHash(src)
+    local function getHashFromSource(src)
       if src ~= nil and src.helm ~= nil and src.helm.parameters ~= nil then
         for _, p in ipairs(src.helm.parameters) do
           if p.name == "global._configHash" then return p.value end
@@ -32,9 +32,22 @@ data:
       end
       return nil
     end
+    local function getHash(container)
+      if container == nil then return nil end
+      if container.source ~= nil then
+        return getHashFromSource(container.source)
+      end
+      if container.sources ~= nil then
+        for _, s in ipairs(container.sources) do
+          local h = getHashFromSource(s)
+          if h ~= nil then return h end
+        end
+      end
+      return nil
+    end
     if obj.spec ~= nil and obj.status.sync.comparedTo ~= nil then
-      local specHash = getHash(obj.spec.source)
-      local cmpHash = getHash(obj.status.sync.comparedTo.source)
+      local specHash = getHash(obj.spec)
+      local cmpHash = getHash(obj.status.sync.comparedTo)
       if specHash ~= nil and specHash ~= cmpHash then
         hs.message = "Waiting for controller to reconcile new valuesObject"
         return hs
